@@ -1,5 +1,6 @@
 require "json"
 require "time"
+require_relative "security"
 require "sinatra"
 require "sequel"
 require_relative "anomaly_detector"
@@ -7,6 +8,8 @@ require_relative "anomaly_detector"
 set :bind, "0.0.0.0"
 set :port, 4567
 set :show_exceptions, false
+MAX_REQUEST_BODY_BYTES = 16 * 1024
+ADMIN_TOKEN = ENV.fetch("ADMIN_TOKEN", "")
 
 DB = Sequel.connect(ENV.fetch("DATABASE_URL", "postgres://diagnostics:diagnostics_dev@localhost:5441/diagnostics"), max_connections: 5, pool_timeout: 10)
 DB.extension :connection_validator
@@ -34,7 +37,11 @@ end
 helpers do
   def json_body
     request.body.rewind
-    parsed = JSON.parse(request.body.read)
+    raw_body = request.body.read(MAX_REQUEST_BODY_BYTES + 1)
+    if RequestSecurity.oversized?(request.content_length, raw_body.bytesize)
+      halt 413, { "Content-Type" => "application/json" }, JSON.generate(error: "Request body exceeds 16 KiB")
+    end
+    parsed = JSON.parse(raw_body)
     halt 400, { "Content-Type" => "application/json" }, JSON.generate(error: "Request body must be a JSON object") unless parsed.is_a?(Hash)
     parsed
   rescue JSON::ParserError
@@ -50,6 +57,14 @@ end
 
 before do
   content_type :json
+  next unless request.post? && ["/api/readings", "/api/analyze"].include?(request.path_info)
+
+  if ADMIN_TOKEN.empty?
+    halt 503, JSON.generate(error: "ADMIN_TOKEN is not configured")
+  end
+  unless RequestSecurity.valid_bearer_token?(request.env["HTTP_AUTHORIZATION"], ADMIN_TOKEN)
+    halt 401, JSON.generate(error: "Bearer token required")
+  end
 end
 
 get "/health" do

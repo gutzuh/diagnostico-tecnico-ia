@@ -19,6 +19,7 @@ services:
     build: .
     environment:
       DATABASE_URL: postgres://diagnostics:diagnostics_dev@db:5432/diagnostics
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-local-diagnostics-demo-token-change-me}
       RACK_ENV: development
     ports:
       - "127.0.0.1:8090:4567"

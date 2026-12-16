@@ -25,6 +25,8 @@ POST /api/readings
 POST /api/analyze
 ```
 
+Os dois endpoints `POST` exigem `Authorization: Bearer <ADMIN_TOKEN>`. O Compose define um token demonstrativo; sobrescreva `ADMIN_TOKEN` com valor aleatório antes de qualquer ambiente compartilhado. Corpos de requisição são limitados a 16 KiB.
+
 Exemplo de leitura:
 
 ```json
@@ -43,13 +45,14 @@ A análise compara com até 100 leituras anteriores do mesmo equipamento e métr
 
 - O resultado é triagem para revisão humana, não diagnóstico definitivo e não controla máquinas.
 - Dados e limites são sintéticos/demonstrativos; valide unidades, faixa de operação, taxa de falso positivo e contexto de cada ativo antes de qualquer uso real.
-- A API não tem autenticação, autorização, rate limit ou retenção/expurgo. Não exponha publicamente e não envie dados sensíveis.
+- O token compartilhado é apenas um controle local inicial; não há contas, autorização individual, rate limit ou retenção/expurgo. Não exponha publicamente e não envie dados sensíveis.
 - O endpoint de análise recebe um valor fornecido pelo cliente e usa histórico apenas como contexto; ele não substitui ingestão confiável do sensor.
 
 ## Testes
 
 ```sh
 bundle exec ruby -Itest test/anomaly_detector_test.rb
+bundle exec ruby -Itest test/security_test.rb
 ```
 
 ## Próximos passos detalhados
@@ -59,7 +62,7 @@ bundle exec ruby -Itest test/anomaly_detector_test.rb
 2. Adicionar ingestão por lote e rejeição explícita de duplicidade, timestamp inválido e unidade inconsistente.
 3. Criar conjunto de dados sintético rotulado com normal, atípico e indeterminado.
 4. Avaliar precisão, recall, falsos positivos e falsos negativos em um relatório offline reprodutível.
-5. Implementar autenticação, rate limiting e política de retenção antes de qualquer exposição pública.
+5. Substituir o token compartilhado por autenticação individual, rate limiting e política de retenção antes de qualquer exposição pública.
 
 ### Médio prazo
 1. Integrar leitura MQTT com validação idêntica ao endpoint HTTP.
