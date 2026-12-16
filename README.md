@@ -51,3 +51,25 @@ A análise compara com até 100 leituras anteriores do mesmo equipamento e métr
 ```sh
 bundle exec ruby -Itest test/anomaly_detector_test.rb
 ```
+
+## Próximos passos detalhados
+
+### Curto prazo
+1. Versionar limites e parâmetros do detector por tipo de equipamento.
+2. Adicionar ingestão por lote e rejeição explícita de duplicidade, timestamp inválido e unidade inconsistente.
+3. Criar conjunto de dados sintético rotulado com normal, atípico e indeterminado.
+4. Avaliar precisão, recall, falsos positivos e falsos negativos em um relatório offline reprodutível.
+5. Implementar autenticação, rate limiting e política de retenção antes de qualquer exposição pública.
+
+### Médio prazo
+1. Integrar leitura MQTT com validação idêntica ao endpoint HTTP.
+2. Treinar ou testar um baseline adicional, como Isolation Forest ou modelagem por rolling window.
+3. Separar regras físicas hard limit de desvio estatístico e documentar sua calibração.
+4. Criar dashboard de séries, evidências e revisão humana das recomendações.
+5. Adicionar assistente apenas como explicador de evidências, com ferramentas allowlisted e respostas estruturadas.
+
+### Critérios antes de uso real
+- Limites validados por especialistas e contexto operacional de cada ativo.
+- Métricas de qualidade conhecidas e confiança calibrada por faixa de dados.
+- Auditoria de revisões humanas, origem dos dados e versão do modelo/regra.
+- Confirmação explícita de que o sistema não controla equipamentos e não substitui procedimentos certificados.
